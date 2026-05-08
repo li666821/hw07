@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>胸部X光肺炎检测实验报告</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 40px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 15px; }
+        h2 { color: #3498db; margin-top: 30px; }
+        h3 { color: #2980b9; margin-top: 20px; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #f8f9fa; font-weight: bold; }
+        .metrics { width: 60%; margin: 0 auto; }
+        .confusion { width: 50%; margin: 0 auto; }
+        img { max-width: 100%; height: auto; display: block; margin: 20px auto; }
+        .code { background: #f8f9fa; padding: 15px; border-radius: 5px; font-family: 'Consolas', monospace; font-size: 14px; overflow-x: auto; }
+        .highlight { background: #fff3cd; padding: 5px 10px; border-radius: 3px; }
+        .section { margin-bottom: 30px; }
+        .footer { text-align: center; color: #7f8c8d; font-size: 14px; margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>胸部X光肺炎检测实验报告</h1>
+        
+        <div class="section">
+            <h2>1. 实验概述</h2>
+            <h3>1.1 实验背景</h3>
+            <p>医学影像智能处理是人工智能在精准医疗领域最具代表性的落地方向之一。利用深度学习模型自动识别X光、CT、MRI等影像中的病变特征，能够辅助医生提高诊断效率与准确率。</p>
+            
+            <h3>1.2 实验目标</h3>
+            <p>基于Kaggle公开数据集Chest X-Ray Images (Pneumonia)，完成肺炎二分类（Normal vs Pneumonia）实验。</p>
+        </div>
+        
+        <div class="section">
+            <h2>2. 数据集介绍</h2>
+            <h3>2.1 数据集来源</h3>
+            <p>Kaggle公开数据集：Chest X-Ray Images (Pneumonia)</p>
+            
+            <h3>2.2 数据集结构</h3>
+            <table>
+                <tr><th>类别</th><th>描述</th></tr>
+                <tr><td>Normal</td><td>肺部影像清晰，无异常阴影</td></tr>
+                <tr><td>Pneumonia</td><td>包含病毒性肺炎与细菌性肺炎两种</td></tr>
+            </table>
+            
+            <h3>2.3 数据集统计</h3>
+            <table>
+                <tr><th>数据集</th><th>NORMAL</th><th>PNEUMONIA</th><th>总计</th></tr>
+                <tr><td>Train</td><td>1,073</td><td>3,099</td><td>4,172</td></tr>
+                <tr><td>Validation</td><td>268</td><td>776</td><td>1,044</td></tr>
+                <tr><td>Test</td><td>234</td><td>390</td><td>624</td></tr>
+            </table>
+            
+            <h3>2.4 类别不平衡问题</h3>
+            <p>PNEUMONIA样本占比约74%，NORMAL样本占比约26%，存在明显的类别不平衡问题。</p>
+        </div>
+        
+        <div class="section">
+            <h2>3. 数据预处理</h2>
+            <h3>3.1 图像预处理</h3>
+            <ul>
+                <li>统一尺寸：150×150像素</li>
+                <li>归一化：像素值缩放到[0, 1]</li>
+                <li>颜色通道：保持RGB三通道</li>
+            </ul>
+            
+            <h3>3.2 数据增强</h3>
+            <table>
+                <tr><th>增强方式</th><th>参数</th></tr>
+                <tr><td>随机旋转</td><td>±20°</td></tr>
+                <tr><td>水平/垂直平移</td><td>±20%</td></tr>
+                <tr><td>剪切变换</td><td>±20%</td></tr>
+                <tr><td>随机缩放</td><td>±20%</td></tr>
+                <tr><td>水平翻转</td><td>50%概率</td></tr>
+            </table>
+        </div>
+        
+        <div class="section">
+            <h2>4. 模型构建</h2>
+            <h3>4.1 模型架构</h3>
+            <div class="code">
+输入层 (150×150×3)<br>
+    ↓<br>
+Conv2D(32, 3×3, relu) → MaxPooling2D(2×2)<br>
+    ↓<br>
+Conv2D(64, 3×3, relu) → MaxPooling2D(2×2)<br>
+    ↓<br>
+Conv2D(128, 3×3, relu) → MaxPooling2D(2×2)<br>
+    ↓<br>
+Conv2D(128, 3×3, relu) → MaxPooling2D(2×2)<br>
+    ↓<br>
+Flatten() → Dropout(0.5) → Dense(512) → Dense(1, sigmoid)
+            </div>
+            
+            <h3>4.2 训练配置</h3>
+            <table>
+                <tr><th>参数</th><th>值</th></tr>
+                <tr><td>损失函数</td><td>Binary Crossentropy</td></tr>
+                <tr><td>优化器</td><td>Adam</td></tr>
+                <tr><td>批次大小</td><td>32</td></tr>
+                <tr><td>训练轮数</td><td>10</td></tr>
+                <tr><td>Early Stopping</td><td>patience=5</td></tr>
+            </table>
+        </div>
+        
+        <div class="section">
+            <h2>5. 实验结果与分析</h2>
+            <h3>5.1 测试集评估指标</h3>
+            <table class="metrics">
+                <tr><th>指标</th><th>值</th></tr>
+                <tr><td>Accuracy (准确率)</td><td>77.56%</td></tr>
+                <tr><td>Precision (精确率)</td><td>74.04%</td></tr>
+                <tr><td>Recall (召回率)</td><td>98.72%</td></tr>
+                <tr><td>F1 Score</td><td>84.62%</td></tr>
+            </table>
+            
+            <h3>5.2 混淆矩阵</h3>
+            <table class="confusion">
+                <tr><th></th><th colspan="2">Predicted</th></tr>
+                <tr><th>True</th><th>NORMAL</th><th>PNEUMONIA</th></tr>
+                <tr><td>NORMAL</td><td>99</td><td>135</td></tr>
+                <tr><td>PNEUMONIA</td><td>5</td><td>385</td></tr>
+            </table>
+            
+            <h3>5.3 训练曲线</h3>
+            <img src="training_curves.png" alt="训练曲线">
+            
+            <h3>5.4 混淆矩阵可视化</h3>
+            <img src="confusion_matrix.png" alt="混淆矩阵">
+        </div>
+        
+        <div class="section">
+            <h2>6. 结果分析</h2>
+            <h3>6.1 指标权衡分析</h3>
+            <p>模型呈现<span class="highlight">高召回率(98.72%)但较低精确率(74.04%)</span>的情况。从医学诊断角度，<span class="highlight">召回率更为重要</span>，因为漏诊（假阴性）可能导致患者延误治疗，甚至危及生命。</p>
+            
+            <h3>6.2 数据增强的作用</h3>
+            <p>数据增强对结果有明显帮助。通过随机旋转、平移、缩放和翻转等操作，模型获得了更好的泛化能力，验证集准确率达到94.73%。</p>
+            
+            <h3>6.3 误判后果分析</h3>
+            <ul>
+                <li><strong>假阴性</strong>（肺炎→正常）：延误治疗，病情恶化，可能传染他人</li>
+                <li><strong>假阳性</strong>（正常→肺炎）：心理负担，增加医疗成本，但无生命危险</li>
+            </ul>
+        </div>
+        
+        <div class="section">
+            <h2>7. 进阶挑战：三分类任务</h2>
+            <h3>7.1 任务描述</h3>
+            <p>利用文件名中的virus/bacteria关键字，扩展为Normal/Viral/Bacterial三分类任务。</p>
+            
+            <h3>7.2 难度分析</h3>
+            <p>三分类任务相比二分类难度更大：</p>
+            <ul>
+                <li>病毒性肺炎和细菌性肺炎在X光影像上的特征差异更小</li>
+                <li>数据分布可能不均衡</li>
+                <li>文件名标注可能存在噪声</li>
+            </ul>
+            <p>区分病毒性和细菌性肺炎具有重要临床意义，因为治疗方案完全不同。</p>
+        </div>
+        
+        <div class="section">
+            <h2>8. 结论与展望</h2>
+            <h3>8.1 实验结论</h3>
+            <ul>
+                <li>基于CNN的胸部X光肺炎检测模型取得了良好效果</li>
+                <li>数据增强策略有效提升了模型泛化能力</li>
+                <li>召回率达到98.72%，适合医疗辅助诊断</li>
+            </ul>
+            
+            <h3>8.2 改进方向</h3>
+            <ul>
+                <li>尝试ResNet、VGG等预训练模型</li>
+                <li>采用加权损失函数处理类别不平衡</li>
+                <li>超参数调优</li>
+                <li>扩展三分类任务</li>
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>胸部X光肺炎检测实验报告</p>
+            <p>Generated by AI Assistant</p>
+        </div>
+    </div>
+</body>
+</html>

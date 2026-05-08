@@ -1,0 +1,22 @@
+=== 数据集统计 ===
+训练集总数: 4172
+  - NORMAL: 1073
+  - PNEUMONIA: 3099
+验证集总数: 1044
+  - NORMAL: 268
+  - PNEUMONIA: 776
+测试集总数: 624
+  - NORMAL: 234
+  - PNEUMONIA: 390
+
+=== 测试集评估指标 ===
+Accuracy: 0.7756
+Precision: 0.7404
+Recall: 0.9872
+F1 Score: 0.8462
+
+=== 混淆矩阵 ===
+              Predicted
+              NORMAL  PNEUMONIA
+True NORMAL       99       135
+True PNEUMONIA     5       385
